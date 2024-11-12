@@ -8,6 +8,7 @@ def cross(v1, v2):
     n_norm =  n/mag
     return n, n_norm
 
+
 def Quat_to_Rot(direction, angle):
     q = np.array( [np.cos(angle/2), direction[0]*np.sin(angle/2), 
                    direction[1]*np.sin(angle/2), direction[2]*np.sin(angle/2) ])
@@ -18,24 +19,29 @@ def Quat_to_Rot(direction, angle):
     q = q/mag
     print(q, mag)
     RotMat = np.array( [
-                    [1-2*q[2]**2 -2*q[3]**2, 2*(q[1]*q[2]- q[0]*q[3]), 2*(q[1]*q[3]+q[0]*q[2]) ],
-                      [2*(q[1]*q[2]+q[0]*q[3]), 1-2*q[1]**2 - 2*q[3]**2, 2*(q[2]*q[3] - q[0]*q[1]) ],
-                      [2*(q[1]*q[3]-q[0]*q[2]), 2*(q[2]*q[3] + q[0]*q[1]), 1-2*q[1]**2 - 2*q[2]**2],
+                    [1-2*q[2]**2 -2*q[3]**2, 2*(q[1]*q[2]- q[0]*q[3]), 2*(q[1]*q[3]+q[0]*q[2]), 0 ],
+                      [2*(q[1]*q[2]+q[0]*q[3]), 1-2*q[1]**2 - 2*q[3]**2, 2*(q[2]*q[3] - q[0]*q[1]), 0 ],
+                      [2*(q[1]*q[3]-q[0]*q[2]), 2*(q[2]*q[3] + q[0]*q[1]), 1-2*q[1]**2 - 2*q[2]**2, 0],
+                      [0,0,0,1]
                       ] )
 
-    detrmat = ((RotMat[0,0] * (RotMat[1,1]*RotMat[2,2]-RotMat[1,2]*RotMat[2,1]) )
-               + (RotMat[0,1] * (RotMat[1,2]*RotMat[2,1]-RotMat[1,0]*RotMat[2,2]) )
-               + (RotMat[0,2] * (RotMat[1,0]*RotMat[2,1]-RotMat[1,1]*RotMat[2,0]) )
+    detrmat = (
+        (RotMat[0,0] * ( RotMat[1,1]*RotMat[2,2]-RotMat[1,2]*RotMat[2,1] ) )
+               + ( RotMat[0,1] * ( RotMat[1,2]*RotMat[2,1]-RotMat[1,0]*RotMat[2,2] ) )
+               + ( RotMat[0,2] * ( RotMat[1,0]*RotMat[2,1]-RotMat[1,1]*RotMat[2,0] ) )
                )
+    determinant = np.linalg.det(RotMat)
    
-    while abs(detrmat-1) > 0.000000000000001:
-        RotMat = RotMat / (detrmat)**0.5
+    while abs(determinant-1) > 0.000000000000001:
+        RotMat = RotMat / (determinant)**0.5
+        determinant = np.linalg.det(RotMat)
         detrmat = ((RotMat[0,0] * (RotMat[1,1]*RotMat[2,2]-RotMat[1,2]*RotMat[2,1]) )
                + (RotMat[0,1] * (RotMat[1,2]*RotMat[2,1]-RotMat[1,0]*RotMat[2,2]) )
                + (RotMat[0,2] * (RotMat[1,0]*RotMat[2,1]-RotMat[1,1]*RotMat[2,0]) )
                )
+        
 
-    print(detrmat)
+    print(RotMat, determinant)
                      
     return RotMat
 
@@ -45,54 +51,9 @@ def RotPts(rmat, atoms):
     for line in range(len(atoms)):
         coord = atoms[line]
 
-        pt = np.array([ [float(coord[1])], [float(coord[2])], [float(coord[3])] ] )
-        new_pt = np.mat(rmat) * np.mat( pt )
-        new_coord = [coord[0] , new_pt[0,0] , new_pt[1,0] , new_pt[2,0] ]
-
-        new_coords.append(new_coord)
-
-    return new_coords
-
-def Quat_to_Rot2(direction, angle):
-    q = np.array( [np.cos(angle/2), direction[0]*np.sin(angle/2), 
-                   direction[1]*np.sin(angle/2), direction[2]*np.sin(angle/2) ])
-    mag = 0
-    for i in q: 
-        mag += i**2
-        
-    q = q/mag
-    print(q, mag)
-    RotMat = np.array( [
-                    [1-2*q[2]**2 -2*q[3]**2, 2*(q[1]*q[2]- q[0]*q[3]), 2*(q[1]*q[3]+q[0]*q[2]) ],
-                      [2*(q[1]*q[2]+q[0]*q[3]), 1-2*q[1]**2 - 2*q[3]**2, 2*(q[2]*q[3] - q[0]*q[1]) ],
-                      [2*(q[1]*q[3]-q[0]*q[2]), 2*(q[2]*q[3] + q[0]*q[1]), 1-2*q[1]**2 - 2*q[2]**2],
-                      ] )
-
-    detrmat = (
-        (RotMat[0,0] * ( RotMat[1,1]*RotMat[2,2]-RotMat[1,2]*RotMat[2,1] ) )
-               + ( RotMat[0,1] * ( RotMat[1,2]*RotMat[2,1]-RotMat[1,0]*RotMat[2,2] ) )
-               + ( RotMat[0,2] * ( RotMat[1,0]*RotMat[2,1]-RotMat[1,1]*RotMat[2,0] ) )
-               )
-   
-    while abs(detrmat-1) > 0.000000000000001:
-        RotMat = RotMat / (detrmat)**0.5
-        detrmat = ((RotMat[0,0] * (RotMat[1,1]*RotMat[2,2]-RotMat[1,2]*RotMat[2,1]) )
-               + (RotMat[0,1] * (RotMat[1,2]*RotMat[2,1]-RotMat[1,0]*RotMat[2,2]) )
-               + (RotMat[0,2] * (RotMat[1,0]*RotMat[2,1]-RotMat[1,1]*RotMat[2,0]) )
-               )
-
-    print(detrmat)
-                     
-    return RotMat
-
-def RotPts2(rmat, atoms):
-
-    new_coords = []
-    for line in range(len(atoms)):
-        coord = atoms[line]
-
-        pt = np.array([ [(coord[1])], [(coord[2])], [(coord[3])] ] )
-        new_pt = 0.85*np.mat(rmat) * np.mat( pt )
+        pt = np.array([ [float(coord[1])], [float(coord[2])], [float(coord[3])], [0.0] ] )
+        ffac = 1
+        new_pt = ffac *np.mat(rmat) * np.mat( pt )
         new_coord = [coord[0] , new_pt[0,0] , new_pt[1,0] , new_pt[2,0] ]
 
         new_coords.append(new_coord)
@@ -182,12 +143,12 @@ newmol2 = MkFlt(mol2)
 
 newmol1, newmol2, angle2 = Translate( newmol1, newmol2)
 
-rmat2 = Quat_to_Rot2(n2_norm, angle2)
-newmol1=RotPts2(rmat2,newmol1)
+rmat2 = Quat_to_Rot(n2_norm, angle2)
+newmol1=RotPts(rmat2,newmol1)
 
 
 
-with open('out.xyz','w') as f:
+with open('qrotout.xyz','w') as f:
     f.write(str( int(str(mol1[0])[2:-2])+int(str(mol2[0])[2:-2]) )+'\n' )
     f.write(str(mol1[1])[2:-2]+" + " +str(mol2[1])[2:-2] +'\n' )
     for line in newmol1:
