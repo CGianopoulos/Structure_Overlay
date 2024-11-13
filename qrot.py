@@ -144,13 +144,18 @@ def Translate2(m1,m2):
 
  
 #mol1, pts = get_xyz('alphapyrr.xyz')  
-mol1, pts = get_xyz('mesoc6f5.xyz')          
+#mol1, pts = get_xyz('mesoc6f5.xyz')   
+file1 = input('Enter your first xyz file: ')
+file2 = input('Enter your second xyz file: ')
+mol1, pts = get_xyz(file1)
+       
 p1a = np.asarray(pts[0])
 p2a = np.asarray(pts[1])
 p3a = np.asarray(pts[2])
 
 #mol2,pts = get_xyz('mesoc6f5.xyz')
-mol2,pts = get_xyz('alphapyrr.xyz')
+#mol2,pts = get_xyz('alphapyrr.xyz')
+mol2, pts = get_xyz(file2)
 p1b = np.asarray(pts[0])
 p2b = np.asarray(pts[1])
 p3b = np.asarray(pts[2])
